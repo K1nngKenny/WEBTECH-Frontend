@@ -1,5 +1,6 @@
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue'
 
 // Beschreibt den Aufbau einer Übung.
 // Jede Übung benötigt eine ID, einen Namen
@@ -10,25 +11,22 @@ interface Exercise {
   category: string
 }
 
-// Unsere Liste mit drei Beispielübungen.
-// Später sollen diese Daten aus dem Backend kommen.
-const exercises: Exercise[] = [
-  {
-    id: 1,
-    name: 'Bankdrücken',
-    category: 'Kraft'
-  },
-  {
-    id: 2,
-    name: 'Joggen',
-    category: 'Cardio'
-  },
-  {
-    id: 3,
-    name: 'Plank',
-    category: 'Isometric Hold'
+// Adresse des Backends: auf Render aus der Umgebungsvariable,
+// lokal fällt sie auf localhost:8080 zurück.
+const BACKEND_URL = import.meta.env.VITE_BACKEND_BASE_URL || 'http://localhost:8080'
+
+// Die Übungen kommen jetzt aus dem Backend (GET /api/exercises).
+const exercises = ref<Exercise[]>([])
+const fehler = ref('')
+
+onMounted(async () => {
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/exercises`)
+    exercises.value = await response.json()
+  } catch (e) {
+    fehler.value = 'Übungen konnten nicht vom Backend geladen werden.'
   }
-]
+})
 
 </script>
 
@@ -36,6 +34,8 @@ const exercises: Exercise[] = [
   <section class="exercise-list">
 
     <h2>Meine Übungen</h2>
+
+    <p v-if="fehler">{{ fehler }}</p>
 
     <!-- v-for durchläuft alle Übungen in der Liste -->
     <ul>
